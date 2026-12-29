@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10251e">
+  <meta name="description" content="A private 365-day savings challenge.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>365 Savings Challenge</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1713;--panel:#14251e;--panel2:#1b3027;--ink:#f1f6ef;--muted:#9bb0a2;--green:#a8e6bd;--line:#294438;--gold:#f3d58a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#244c38 0,transparent 40%),var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{max-width:760px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+    .brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:800}.year{color:var(--muted);font-size:12px}
+    h1{font-size:clamp(29px,7vw,43px);line-height:1.05;margin:8px 0}.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat,.section{background:linear-gradient(145deg,var(--panel),#102019);border:1px solid var(--line);border-radius:18px;padding:17px}
+    .stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.stat strong{font-size:clamp(22px,6vw,31px);font-weight:750}.stat .unit{font-size:13px;color:var(--muted);font-weight:500}
+    .progress-wrap{margin:14px 0 22px;background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:16px}
+    .progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:9px}.track{height:9px;background:#263b30;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#70c995,#d3ef9d);border-radius:20px;transition:width .2s}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.num{border:1px solid #355342;background:var(--panel2);color:var(--ink);border-radius:10px;min-height:42px;font-weight:650;font-size:13px;cursor:pointer;touch-action:manipulation}.num:active{transform:scale(.96)}.num.done{background:#243c30;color:#91a99a;border-color:#2d4839;text-decoration:line-through;opacity:.65}.num:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--panel2);border:1px solid #355342}.dot.done{background:#243c30}
+    .history{margin-top:14px}.history-list{display:grid;gap:8px}.entry{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.entry:last-child{border:0}.entry span:last-child{color:var(--green);font-weight:700}
+    .empty{color:var(--muted);font-size:13px;padding:8px 0}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}button.secondary{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:10px 13px;font-weight:600;font-size:12px}
+    .footer{text-align:center;color:#718779;font-size:11px;margin-top:20px}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#e1f4e5;color:#10251e;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 30px #0006;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:600px){.grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:9px}.num{min-height:47px;font-size:14px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">365 · Save a little daily</div><div class="year">YOUR PRIVATE CHALLENGE</div></div>
+  <h1>Make every number<br>count.</h1>
+  <p class="sub">Pick one number each day. Save that amount, then cross it off your board.</p>
+  <section class="stats">
+    <div class="stat"><small>TOTAL SAVED</small><strong id="total">₹0</strong></div>
+    <div class="stat"><small>NUMBERS COMPLETED</small><strong id="count">0 <span class="unit">/ 365</span></strong></div>
+  </section>
+  <div class="progress-wrap">
+    <div class="progress-head"><span>Challenge progress</span><strong id="percent">0%</strong></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+  </div>
+  <section class="section">
+    <div class="section-head"><div><h2>Choose today's number</h2><p class="hint">Tap any available number after saving that amount.</p></div></div>
+    <div class="grid" id="grid" aria-label="Numbers 1 to 365"></div>
+    <div class="legend"><span><i class="dot"></i> Available</span><span><i class="dot done"></i> Saved</span></div>
+  </section>
+  <section class="section history">
+    <div class="section-head"><div><h2>Recent savings</h2><p class="hint">Your latest completed numbers.</p></div></div>
+    <div class="history-list" id="history"></div>
+    <div class="actions"><button class="secondary" id="export">Export backup</button><button class="secondary" id="reset">Reset challenge</button></div>
+  </section>
+  <p class="footer">Stored only in this browser on this device. No account or server.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const KEY='savings365-v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const grid=document.getElementById('grid');
+const toastEl=document.getElementById('toast');
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),1900)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(saved));render()}
+function render(){
+  const nums=Object.keys(saved).map(Number).filter(n=>n>=1&&n<=365);
+  const total=nums.reduce((a,n)=>a+n,0), count=nums.length, pct=Math.round(count/365*100);
+  document.getElementById('total').textContent=money(total);
+  document.getElementById('count').innerHTML=count+' <span class="unit">/ 365</span>';
+  document.getElementById('percent').textContent=pct+'%';
+  document.getElementById('bar').style.width=pct+'%';
+  grid.innerHTML='';
+  for(let n=1;n<=365;n++){
+    const b=document.createElement('button');b.className='num'+(saved[n]?' done':'');b.textContent=n;
+    b.setAttribute('aria-label',saved[n]?`Number ${n}, already saved`:`Save ${n} rupees`);
+    b.disabled=!!saved[n];b.addEventListener('click',()=>{if(saved[n])return;
+      if(confirm(`Mark ₹${n} as saved today?`)){saved[n]={date:new Date().toLocaleDateString('en-IN')};persist();toast(`${money(n)} added to your savings!`)}
+    });grid.appendChild(b);
+  }
+  const hist=document.getElementById('history');hist.innerHTML='';
+  const recent=nums.sort((a,b)=>new Date(saved[b].date)-new Date(saved[a].date)).slice(0,8);
+  if(!recent.length){hist.innerHTML='<div class="empty">Nothing saved yet. Your first number is waiting.</div>'}
+  else recent.forEach(n=>{const d=document.createElement('div');d.className='entry';const left=document.createElement('span');left.textContent=`Number ${n} · ${saved[n].date||'Saved'}`;const right=document.createElement('span');right.textContent=money(n);d.append(left,right);hist.appendChild(d)});
+}
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Reset all 365 numbers and clear your saved total? This cannot be undone unless you exported a backup.')){saved={};persist();toast('Challenge reset')}});
+document.getElementById('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'365 Savings Challenge',saved},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='365-savings-backup.json';a.click();URL.revokeObjectURL(url);toast('Backup exported')});
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
